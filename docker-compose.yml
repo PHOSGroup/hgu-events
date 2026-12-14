@@ -1,0 +1,18 @@
+# Contabo VPS. If another proxy (e.g. the wholesale portal's) already owns ports 80/443, do NOT run the caddy service
+# below — add the two site blocks from deploy/Caddyfile to the existing proxy instead and point it at this app.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env          # CORE_API_URL, EVENTS_PUBLIC_API_SECRET, EVENTS_ROOT_DOMAIN
+    expose: ["3000"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+volumes: { caddy_data: {}, caddy_config: {} }

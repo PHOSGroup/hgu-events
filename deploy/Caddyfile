@@ -1,0 +1,16 @@
+{
+	# Certificates are issued per subdomain on first visit, and ONLY for the index host or a published show
+	# (the app answers 200/404). No wildcard certificate and no GoDaddy API access needed.
+	on_demand_tls {
+		ask http://app:3000/api/tls-check
+	}
+}
+
+events.humblegroupusa.com, *.events.humblegroupusa.com {
+	tls {
+		on_demand
+	}
+	respond /api/tls-check 404
+	encode zstd gzip
+	reverse_proxy app:3000
+}
